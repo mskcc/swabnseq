@@ -35,22 +35,39 @@ except ImportError:
     sys.exit("pandas is required: pip install pandas")
 
 
+def _parse_org(header):
+    """'k__Bacteria;p__Firmicutes;...' -> {'k': 'Bacteria', 'p': ...}"""
+    org = {}
+    for part in header.split(';'):
+        bits = part.split('__')
+        if len(bits) == 2 and bits[0] != "" and bits[1] != "":
+            org[bits[0]] = bits[1]
+    return org
+
+
 def split_orgs(headers):
-    """['k__Bacteria;p__Firmicutes;...'] -> [{'k': 'Bacteria', 'p': ...}]"""
-    orgs = []
-    for header in headers[1:]:
-        org = {}
-        for part in header.split(';'):
-            bits = part.split('__')
-            if len(bits) == 2 and bits[0] != "" and bits[1] != "":
-                org[bits[0]] = bits[1]
-        orgs.append(org)
-    return orgs
+    return [_parse_org(h) for h in headers[1:]]
 
 
 def build(csv_path):
     frame = pd.read_csv(csv_path)
     raw = frame.to_dict('split')
+
+    # The barplot export carries columns that are not taxonomies: an
+    # "Unassigned;__;__..." column and the metadata columns copied from
+    # sample_metadata.tsv (BarcodeSequence, LinkerPrimerSequence,
+    # Description). Summing text as counts would fail, and an empty org
+    # would become a nameless organism, so drop anything that does not
+    # parse into at least one rank. 2025's CSV had none of these, so this
+    # is a no-op there.
+    cols = raw['columns']
+    keep = [0] + [i for i in range(1, len(cols)) if _parse_org(cols[i])]
+    dropped = [cols[i] for i in range(1, len(cols)) if i not in keep]
+    if dropped:
+        print("  ignoring %d non-taxonomy column(s): %s"
+              % (len(dropped), ", ".join(d[:40] for d in dropped)))
+    raw = {'columns': [cols[i] for i in keep],
+           'data': [[row[i] for i in keep] for row in raw['data']]}
 
     headers = raw['columns']
     download = {
