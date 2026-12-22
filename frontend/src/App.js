@@ -11,7 +11,7 @@ import config from './config.js';
 
 // Flip to true to re-enable the Swab 'n Seq Results section (Data / About).
 // While false, Results shows a "Coming Soon" placeholder and the sub-tabs are hidden.
-const RESULTS_READY = false;
+const RESULTS_READY = true;
 
 function App() {
     const [summary, setSummary] = useState({});
