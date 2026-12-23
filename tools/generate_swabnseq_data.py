@@ -66,8 +66,16 @@ def build(csv_path):
     if dropped:
         print("  ignoring %d non-taxonomy column(s): %s"
               % (len(dropped), ", ".join(d[:40] for d in dropped)))
+    def _whole(v):
+        # pandas infers float64 for this year's CSV, which would write
+        # "count": 19880.0 where every previous year wrote 19880 - visible
+        # in the /download export. Keep whole numbers as ints.
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        return v
+
     raw = {'columns': [cols[i] for i in keep],
-           'data': [[row[i] for i in keep] for row in raw['data']]}
+           'data': [[_whole(row[i]) for i in keep] for row in raw['data']]}
 
     headers = raw['columns']
     download = {
