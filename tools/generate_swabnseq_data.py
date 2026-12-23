@@ -42,6 +42,16 @@ def _parse_org(header):
         bits = part.split('__')
         if len(bits) == 2 and bits[0] != "" and bits[1] != "":
             org[bits[0]] = bits[1]
+    # A species name is the binomial, Genus + epithet: the organism is
+    # "Propionibacterium acnes", not "acnes". Qiime gives the two ranks
+    # separately, and the summary groups by the species value alone, so
+    # a bare epithet both mislabels the chart and merges distinct
+    # organisms - 2026 has 16 epithets shared by more than one genus,
+    # e.g. kroppenstedtii under both Corynebacterium and Gordonia.
+    # Greengenes sometimes already carries the genus in the species
+    # field ("Wolbachia endosymbiont of ..."); prefixing would double it.
+    if org.get('s') and org.get('g') and not org['s'].startswith(org['g']):
+        org['s'] = org['g'] + ' ' + org['s']
     return org
 
 
