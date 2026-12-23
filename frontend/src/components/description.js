@@ -1,4 +1,5 @@
 import React from 'react';
+import config from '../config.js';
  
 function Description(props) {
     return (
@@ -9,7 +10,7 @@ function Description(props) {
         <p>
         This data was generated as part of IGO's 2026 Open House.
         We asked visitors for their voluntary participation to "swab" their mobile phones to collect microorganisms associated with their personal device.
-        They received an annonymized identification number they could use to obtain their sequencing results, which are available on the <a href={"https://igo.mskcc.org/swabnseq"} target="_blank" rel="noopener noreferrer">Data</a> page.
+        They received an annonymized identification number they could use to obtain their sequencing results, which are available on the <a href={config.root} rel="noopener noreferrer">Data</a> page.
         </p>
         </div>
         <h2>Extraction/Sequencing</h2>
