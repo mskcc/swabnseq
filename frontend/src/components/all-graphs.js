@@ -29,7 +29,9 @@ function AllGraphs(props) {
         const selectors = [];
         for(let i = 0; i<sections; i++){
             const first = 1+(i*len);
-            const last = ((i+1)*len);
+            // the final section is short unless the count divides by len:
+            // with 200 graphs this read "199-207"
+            const last = Math.min((i+1)*len, props.graphs.length);
             const f = () => {
                 setMin(first);
                 setMax(last);
