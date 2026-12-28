@@ -133,12 +133,17 @@ def serve_resource(path):
     elif ext == 'png':
         rsc_path = 'media'
 
+    # isfile, not exists: 'build/gallery' is a directory, and send_file on a
+    # directory raises IsADirectoryError, so /gallery answered 500 on a direct
+    # load or refresh while in-app navigation worked.
     full_path_to_file = '%s/%s/%s' % (app.static_folder, rsc_path, file)
-    if(os.path.exists(full_path_to_file)):
+    if(os.path.isfile(full_path_to_file)):
         return send_file(full_path_to_file)
 
     build_path = 'build/%s' % file
-    if(os.path.exists(build_path)):
+    if(os.path.isfile(build_path)):
         return send_file(build_path)
 
-    return "Resource not found"
+    # Whatever is left is a client-side route (/gallery, /results): hand it to
+    # React Router rather than a bare string, so shared links and refreshes work.
+    return render_template('index.html')
